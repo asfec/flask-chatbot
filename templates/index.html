@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chatbot - Trang chủ</title>
+    <link rel="stylesheet" href="static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="hero-section">
+            <div class="hero-content">
+                <h1 class="hero-title"> Chatbot 123</h1>
+                <p class="hero-description">
+                    Trải nghiệm cuộc hội thoại thông minh với AI 
+                </p>
+                <div class="hero-buttons">
+                    <a href="/chat" class="btn btn-primary" id="chatBtn">Bắt đầu chat</a>
+                    <a href="/login" class="btn btn-secondary" id="loginBtn">Đăng nhập</a>
+                </div>
+            </div>
+        </header>
+        
+        <section class="features">
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">💬</div>
+                    <h3>Hội thoại tự nhiên</h3>
+                    <p>Chat với AI một cách tự nhiên như nói chuyện với bạn bè</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🧠</div>
+                    <h3>Trí tuệ nhân tạo</h3>
+                    <p>Được hỗ trợ bởi Google Gemini, AI hiện đại nhất</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💾</div>
+                    <h3>Lưu trữ hội thoại</h3>
+                    <p>Tất cả cuộc hội thoại được lưu trữ an toàn</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>Bảo mật cao</h3>
+                    <p>Thông tin cá nhân được bảo vệ tuyệt đối</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Chatbot 123. </p>
+        </div>
+    </footer>
+
+    <script src="/static/js/auth.js"></script>
+    <script>
+        // Kiểm tra trạng thái đăng nhập và cập nhật UI
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('access_token');
+            const chatBtn = document.getElementById('chatBtn');
+            const loginBtn = document.getElementById('loginBtn');
+            
+            if (token) {
+                // Đã đăng nhập
+                loginBtn.textContent = 'Vào chat';
+                loginBtn.href = '/chat';
+                chatBtn.style.display = 'inline-block';
+            } else {
+                // Chưa đăng nhập
+                chatBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    alert('Vui lòng đăng nhập để sử dụng chatbot');
+                    window.location.href = '/login';
+                });
+            }
+        });
+    </script>
+</body>
+</html>

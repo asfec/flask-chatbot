@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - AI Chatbot</title>
+    <link rel="stylesheet" href="static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-form">
+            <div class="auth-header">
+                <h1>Chatbot 123</h1>
+                <h2>Đăng nhập</h2>
+                <p>Chào mừng bạn trở lại!</p>
+            </div>
+
+            <form id="loginForm" class="form">
+                <div class="form-group">
+                    <label for="username">Tên đăng nhập hoặc Email</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Mật khẩu</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-full" id="loginBtn">
+                    Đăng nhập
+                </button>
+            </form>
+            
+            <div class="form-footer">
+                <p>Chưa có tài khoản? <a href="/register">Đăng ký ngay</a></p>
+                <p><a href="/">← Về trang chủ</a></p>
+            </div>
+            
+            <div id="errorMessage" class="error-message" style="display: none;"></div>
+            <div id="successMessage" class="success-message" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script src="/static/js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Kiểm tra nếu đã đăng nhập thì chuyển hướng
+            if (isLoggedIn()) {
+                window.location.href = '/chat';
+                return;
+            }
+            
+            const form = document.getElementById('loginForm');
+            const errorDiv = document.getElementById('errorMessage');
+            const successDiv = document.getElementById('successMessage');
+            const loginBtn = document.getElementById('loginBtn');
+
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value;
+                
+                if (!username || !password) {
+                    showError('Vui lòng nhập đầy đủ thông tin');
+                    return;
+                }
+                
+                // Disable button và show loading
+                loginBtn.disabled = true;
+                loginBtn.textContent = 'Đang đăng nhập...';
+                hideMessages();
+                
+                try {
+                    const response = await fetch('/api/auth/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            username: username,
+                            password: password
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        // Lưu token và user info
+                        localStorage.setItem('access_token', data.access_token);
+                        localStorage.setItem('user_info', JSON.stringify(data.user));
+                        
+                        showSuccess('Đăng nhập thành công! Đang chuyển hướng...');
+                        
+                        // Chuyển hướng sau 1 giây
+                        setTimeout(() => {
+                            window.location.href = '/chat';
+                        }, 1000);
+                    } else {
+                        showError(data.error || 'Có lỗi xảy ra khi đăng nhập');
+                    }
+                } catch (error) {
+                    console.error('Login error:', error);
+                    showError('Không thể kết nối đến server');
+                } finally {
+                    // Reset button
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Đăng nhập';
+                }
+            });
+            
+            function showError(message) {
+                errorDiv.textContent = message;
+                errorDiv.style.display = 'block';
+                successDiv.style.display = 'none';
+            }
+            
+            function showSuccess(message) {
+                successDiv.textContent = message;
+                successDiv.style.display = 'block';
+                errorDiv.style.display = 'none';
+            }
+            
+            function hideMessages() {
+                errorDiv.style.display = 'none';
+                successDiv.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
